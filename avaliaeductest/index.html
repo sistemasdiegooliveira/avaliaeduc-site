@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AvaliaEduc — Teste</title>
+  <meta name="theme-color" content="#183357">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <!--
+    AvaliaEduc no domínio (Atualização 284).
+    Esta página só carrega o sistema (o Web App do Apps Script) ocupando a tela toda, para o endereço do navegador
+    continuar sendo avaliaeduc.com.br/avaliaeductest. O sistema em si continua no Google.
+    Para trocar o sistema que abre aqui (esta pasta é a do sistema de TESTE; o oficial terá a pasta do município), troque só o link em SISTEMA_URL.
+  -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #F5F6F8; }
+    #sistema { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    #semLink { display: none; font-family: Arial, Helvetica, sans-serif; color: #183357; text-align: center; padding: 48px 24px; }
+  </style>
+</head>
+<body>
+  <iframe id="sistema" title="AvaliaEduc" allow="clipboard-write; fullscreen"></iframe>
+  <p id="semLink">O link do sistema ainda não foi configurado nesta página.</p>
+  <noscript>
+    <p style="font-family: Arial, Helvetica, sans-serif; text-align: center; padding: 48px 24px;">O AvaliaEduc precisa do JavaScript ligado no navegador.</p>
+  </noscript>
+  <script>
+    // Link do Web App do Apps Script (Implantar > Gerenciar implantações > URL do app da Web, terminando em /exec).
+    var SISTEMA_URL = 'https://script.google.com/macros/s/AKfycby2bdoE0Bk4yKbzVT0er4r8-SidZvKukTGny0KvtmK1WPpE_20clvP0cpGEEZgq5hge/exec';
+
+    (function () {
+      var quadro = document.getElementById('sistema');
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(SISTEMA_URL)) {
+        quadro.style.display = 'none';
+        document.getElementById('semLink').style.display = 'block';
+        return;
+      }
+      quadro.src = SISTEMA_URL;
+    })();
+  </script>
+</body>
+</html>
