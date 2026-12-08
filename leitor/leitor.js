@@ -65,16 +65,18 @@
       '.ae-titulo{font-weight:600;font-size:17px}.ae-sub{font-size:13px;color:rgba(255,255,255,.8);margin-top:2px}',
       '.ae-moldura{position:absolute;border:1.5px dashed rgba(255,255,255,.35);border-radius:6px;pointer-events:none}',
       '.ae-canto{position:absolute;width:48px;height:48px;border:0 solid ' + APAGADO + ';pointer-events:none;transition:border-color .15s}',
-      '.ae-baixo{position:absolute;left:0;right:0;bottom:0;padding:16px 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6) 30%)}',
-      '.ae-pilula{padding:9px 16px;border-radius:20px;background:rgba(255,255,255,.95);color:#183357;font-weight:600;font-size:15px}',
+      '.ae-baixo{position:absolute;left:0;right:0;bottom:0;padding:10px 20px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6) 30%)}',
+      // Atualização 300: o aviso fica no meio da moldura (antes ficava embaixo e roubava espaço da moldura).
+      '.ae-aviso{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;pointer-events:none}',
+      '.ae-pilula{padding:9px 16px;border-radius:20px;background:rgba(255,255,255,.95);color:#183357;font-weight:600;font-size:15px;box-shadow:0 2px 8px rgba(0,0,0,.25)}',
       '.ae-pilula.ok{background:' + VERDE + ';color:#fff}',
-      '.ae-ajuda{font-size:13px;line-height:18px;color:rgba(255,255,255,.85);max-width:360px;min-height:36px}',
-      '.ae-barra{width:160px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);visibility:hidden}.ae-barra i{display:block;height:6px;border-radius:3px;background:' + VERDE + ';width:0;transition:width .2s}',
-      '.ae-botoes{display:flex;justify-content:space-around;align-items:flex-start;width:100%;max-width:400px;margin-top:6px}',
+      '.ae-ajuda{font-size:13px;line-height:18px;color:#fff;max-width:280px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.55)}',
+      '.ae-barra{width:140px;height:6px;border-radius:3px;background:rgba(0,0,0,.35);visibility:hidden}.ae-barra i{display:block;height:6px;border-radius:3px;background:' + VERDE + ';width:0;transition:width .2s}',
+      '.ae-botoes{display:flex;justify-content:space-around;align-items:center;width:100%;max-width:400px}',
       '.ae-acao{width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#fff;font-size:12px;cursor:pointer;font-family:inherit}',
       '.ae-acao span{width:48px;height:48px;border-radius:24px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center}',
       '.ae-acao.ligada span{background:#fff;color:#183357}',
-      '.ae-disparo{width:76px;height:76px;border-radius:38px;border:5px solid #fff;background:rgba(255,255,255,.25);cursor:pointer}.ae-disparo.ok{background:' + VERDE + '}',
+      '.ae-disparo{width:70px;height:70px;border-radius:35px;flex:none;border:5px solid #fff;background:rgba(255,255,255,.25);cursor:pointer}.ae-disparo.ok{background:' + VERDE + '}',
       '.ae-linha{display:flex;align-items:center;gap:10px;font-size:14px;line-height:20px;text-align:left;max-width:380px}',
       '.ae-check{width:28px;height:28px;flex:none;border-radius:14px;background:' + VERDE + ';display:flex;align-items:center;justify-content:center}',
       '.ae-par{display:flex;gap:12px;width:100%;max-width:380px;margin-top:12px}',
@@ -133,10 +135,12 @@
     var botoes = el('div', 'ae-botoes');
     var bGaleria = botao('ae-acao', '<span>' + IC.galeria + '</span>Galeria', 'Escolher uma foto da galeria', function () { escolherArquivo(false); });
     var bDisparo = botao('ae-disparo', '', 'Tirar a foto agora', function () { capturar(); });
-    var bLanterna = botao('ae-acao ae-oculto', '<span>' + IC.lanterna + '</span>Lanterna', 'Ligar ou desligar a lanterna', function () { lanterna(); });
-    var vazio = el('div', 'ae-acao'); vazio.style.visibility = 'hidden';
-    botoes.appendChild(bGaleria); botoes.appendChild(bDisparo); botoes.appendChild(bLanterna); botoes.appendChild(vazio);
-    baixo.appendChild(pilula); baixo.appendChild(ajuda); baixo.appendChild(barra); baixo.appendChild(botoes);
+    var bLanterna = botao('ae-acao', '<span>' + IC.lanterna + '</span>Lanterna', 'Ligar ou desligar a lanterna', function () { lanterna(); });
+    bLanterna.style.visibility = 'hidden';   // ocupa o lugar mesmo sem lanterna, para o botão de foto ficar no meio
+    botoes.appendChild(bGaleria); botoes.appendChild(bDisparo); botoes.appendChild(bLanterna);
+    baixo.appendChild(botoes);
+    var aviso = el('div', 'ae-aviso');
+    aviso.appendChild(pilula); aviso.appendChild(ajuda); aviso.appendChild(barra);
 
     // painel de conferir a foto
     var conferir = el('div', 'ae-baixo ae-oculto');
@@ -165,11 +169,11 @@
       if (f) entregar(f);
     });
 
-    [video, foto, moldura].concat(cantos).concat([topo, baixo, conferir, erro, arquivo]).forEach(function (x) { raiz.appendChild(x); });
+    [video, foto, moldura].concat(cantos).concat([aviso, topo, baixo, conferir, erro, arquivo]).forEach(function (x) { raiz.appendChild(x); });
     document.body.appendChild(raiz);
     document.addEventListener('keydown', teclaEsc);
     window.addEventListener('resize', posicionar);
-    return { raiz: raiz, video: video, foto: foto, moldura: moldura, cantos: cantos, baixo: baixo, pilula: pilula, ajuda: ajuda,
+    return { raiz: raiz, video: video, foto: foto, moldura: moldura, cantos: cantos, topo: topo, baixo: baixo, aviso: aviso, pilula: pilula, ajuda: ajuda,
       barra: barra, bDisparo: bDisparo, bLanterna: bLanterna, conferir: conferir, linhaTexto: linhaTexto, erro: erro,
       erroTexto: erroTexto, arquivo: arquivo, guia: null, lanternaLigada: false };
   }
@@ -179,15 +183,18 @@
   /** Moldura = retângulo entre os CENTROS dos 4 quadrados, na proporção do cartão, no espaço livre da tela. */
   function posicionar() {
     if (!tela || !pedido) return;
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var topoH = 96, baixoH = 250;
-    var livreH = Math.max(160, vh - topoH - baixoH);
-    var w = Math.min(vw * 0.78, livreH * pedido.razao * 0.92);
+    // Atualização 300: a moldura usa todo o espaço entre o topo e os botões (medidos na hora), com folga só para as marcas dos cantos.
+    var vw = window.innerWidth, vh = window.innerHeight, folga = 26;
+    var topoH = tela.topo.offsetHeight || 72, baixoH = tela.baixo.offsetHeight || 110;
+    var livreH = Math.max(160, vh - topoH - baixoH - 2 * folga);
+    var w = Math.min(vw - 2 * (folga + 6), livreH * pedido.razao);
     var h = w / pedido.razao;
-    var x = (vw - w) / 2, y = topoH + (livreH - h) / 2;
+    var x = (vw - w) / 2, y = topoH + folga + (livreH - h) / 2;
     tela.guia = { x: x, y: y, w: w, h: h };
     var m = tela.moldura.style;
     m.left = x + 'px'; m.top = y + 'px'; m.width = w + 'px'; m.height = h + 'px';
+    var a = tela.aviso.style;
+    a.left = (x + 12) + 'px'; a.top = y + 'px'; a.width = (w - 24) + 'px'; a.height = h + 'px';
     var b = 6, t = 48, o = t / 2;
     var pos = [[x - o, y - o, 'top', 'left', '10px 0 0 0'], [x + w - o, y - o, 'top', 'right', '0 10px 0 0'],
       [x + w - o, y + h - o, 'bottom', 'right', '0 0 10px 0'], [x - o, y + h - o, 'bottom', 'left', '0 0 0 10px']];
@@ -202,10 +209,15 @@
 
   function mostrar(modo) {   // 'camera' | 'conferir' | 'erro'
     var cam = modo === 'camera';
-    [tela.video, tela.moldura, tela.baixo].concat(tela.cantos).forEach(function (x) { x.classList.toggle('ae-oculto', !cam); });
+    [tela.video, tela.moldura, tela.baixo, tela.aviso].concat(tela.cantos).forEach(function (x) { x.classList.toggle('ae-oculto', !cam); });
     tela.foto.classList.toggle('ae-oculto', modo !== 'conferir');
     tela.conferir.classList.toggle('ae-oculto', modo !== 'conferir');
     tela.erro.classList.toggle('ae-oculto', modo !== 'erro');
+    if (modo === 'conferir') {   // a foto inteira entre o topo e os botões (Atualização 300)
+      var topoH = tela.topo.offsetHeight, baixoH = tela.conferir.offsetHeight;
+      tela.foto.style.top = topoH + 'px';
+      tela.foto.style.height = Math.max(120, window.innerHeight - topoH - baixoH) + 'px';
+    }
   }
 
   function situacao(achados, firmeza, torto) {
@@ -240,7 +252,7 @@
         tela.video.srcObject = f;
         var p = tela.video.play(); if (p && p.catch) p.catch(function () {});
         var trilha = f.getVideoTracks()[0], caps = trilha && trilha.getCapabilities ? trilha.getCapabilities() : {};
-        tela.bLanterna.classList.toggle('ae-oculto', !(caps && caps.torch));
+        tela.bLanterna.style.visibility = caps && caps.torch ? 'visible' : 'hidden';
         firmes = 0; ultimos = null; analisando = true; agendar();
       })
       .catch(function (e) {
@@ -376,6 +388,24 @@ var AELeitorCantos = (function () {
     return bin;
   }
 
+  /**
+   * Atualização 300: o quadrado do cartão fica em papel branco. Uma faixa em volta dele (40% do lado) precisa estar quase
+   * toda clara. Assim, manchas de estampa, tecido, piso etc. (que têm outras manchas escuras coladas) não acendem os cantos.
+   */
+  function emPapel(bin, W, H, minx, miny, maxx, maxy) {
+    var m = Math.max(1, Math.round(0.4 * Math.sqrt((maxx - minx + 1) * (maxy - miny + 1))));
+    var x0 = Math.max(0, minx - m), x1 = Math.min(W - 1, maxx + m), y0 = Math.max(0, miny - m), y1 = Math.min(H - 1, maxy + m);
+    var total = 0, escuros = 0;
+    for (var y = y0; y <= y1; y++) {
+      var dentroY = y >= miny && y <= maxy;
+      for (var x = x0; x <= x1; x++) {
+        if (dentroY && x >= minx && x <= maxx) { x = maxx; continue; }
+        total++; escuros += bin[y * W + x];
+      }
+    }
+    return total > 0 && escuros / total <= 0.05;   // cartão: 0 a 4%; estampas testadas: 9% ou mais
+  }
+
   function quadrados(bin, W, H, minA, maxA) {
     var lab = new Int32Array(W * H), pilha = new Int32Array(W * H), saida = [], prox = 0;
     for (var p = 0; p < W * H; p++) {
@@ -400,6 +430,7 @@ var AELeitorCantos = (function () {
       var mxx = sxx / area - cxm * cxm, myy = syy / area - cym * cym, mxy = sxy / area - cxm * cym;
       var tr = (mxx + myy) / 2, df = Math.sqrt(Math.pow((mxx - myy) / 2, 2) + mxy * mxy);
       if ((tr + df) / Math.max(tr - df, 1e-6) > 2.4) continue;
+      if (!emPapel(bin, W, H, minx, miny, maxx, maxy)) continue;
       saida.push({ cx: cxm, cy: cym, lado: Math.sqrt(bw * bh) });
     }
     return saida;
@@ -419,9 +450,15 @@ var AELeitorCantos = (function () {
     for (var i = 0, p = 0; i < W * H; i++, p += 4) gray[i] = (px[p] * 77 + px[p + 1] * 150 + px[p + 2] * 29) >> 8;
     var g = { x: guia.x * k, y: guia.y * k, w: guia.w * k, h: guia.h * k };
     var esperado = Math.max(3, ladoRel * g.w);
-    var lista = quadrados(binarizar(gray, W, H), W, H, Math.max(8, 0.12 * esperado * esperado), 6 * esperado * esperado);
+    var bin = binarizar(gray, W, H);
+    // Atualização 300: dentro da moldura precisa ser quase tudo papel liso (cartão: 5 a 13% escuro; tecido/estampa: perto de 50%).
+    // Se não for, nenhum canto acende (evita cantos verdes em cima de estampa, piso, tecido).
+    var escuro = 0, conta = 0, gx0 = Math.max(0, Math.round(g.x)), gx1 = Math.min(W, Math.round(g.x + g.w)), gy0 = Math.max(0, Math.round(g.y)), gy1 = Math.min(H, Math.round(g.y + g.h));
+    for (var yy = gy0; yy < gy1; yy++) for (var xx = gx0; xx < gx1; xx++) { conta++; escuro += bin[yy * W + xx]; }
+    var papel = conta > 0 && escuro / conta <= 0.28;
+    var lista = papel ? quadrados(bin, W, H, Math.max(8, 0.12 * esperado * esperado), 6 * esperado * esperado) : [];
     var alvos = [[g.x, g.y], [g.x + g.w, g.y], [g.x + g.w, g.y + g.h], [g.x, g.y + g.h]];
-    var raio = 0.2 * g.w, centros = [], achados = alvos.map(function (a, j) {
+    var raio = 0.2 * g.w, centros = [], lados = [], achados = alvos.map(function (a, j) {
       var melhor = null, dm = Infinity;
       lista.forEach(function (b) {
         if (b.lado < 0.45 * esperado || b.lado > 2.3 * esperado) return;
@@ -429,6 +466,7 @@ var AELeitorCantos = (function () {
         if (d < raio && d < dm) { dm = d; melhor = b; }
       });
       centros[j] = melhor ? [melhor.cx / W, melhor.cy / H] : null;
+      lados[j] = melhor ? melhor.lado : 0;
       return !!melhor;
     });
     var forma = false;
@@ -437,9 +475,11 @@ var AELeitorCantos = (function () {
       var lado = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); };
       var l1 = (lado(c[0], c[1]) + lado(c[3], c[2])) / 2, l2 = (lado(c[1], c[2]) + lado(c[0], c[3])) / 2;
       var f = Math.min(l1, l2) / Math.max(l1, l2);
-      forma = f > 0.45 && f < 0.95;
+      // os 4 quadrados são do mesmo tamanho no papel (Atualização 300)
+      var parecidos = Math.max.apply(null, lados) / Math.max(1e-6, Math.min.apply(null, lados)) < 1.8;
+      forma = f > 0.45 && f < 0.95 && parecidos;
     }
-    return { achados: achados, centros: centros, forma: forma, W: W, H: H, total: lista.length };
+    return { achados: achados, centros: centros, forma: forma, W: W, H: H, total: lista.length, papel: papel };
   }
 
   /** Quanto os 4 cantos andaram entre duas buscas (fração da imagem). */
