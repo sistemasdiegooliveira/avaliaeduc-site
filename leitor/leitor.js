@@ -309,9 +309,9 @@
     var v = tela && tela.video;
     if (!v || !v.videoWidth) return;
     analisando = false;
-    var cv = document.createElement('canvas');
-    cv.width = v.videoWidth; cv.height = v.videoHeight;
-    cv.getContext('2d').drawImage(v, 0, 0);
+    var r = recorte(v), cv = document.createElement('canvas');
+    cv.width = r.w; cv.height = r.h;
+    cv.getContext('2d').drawImage(v, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
     cv.toBlob(function (blob) {
       if (!blob || !tela) return;
       pararCamera();
@@ -322,6 +322,31 @@
       tela.linhaTexto.textContent = ultimos ? 'Os 4 cantos foram achados. Confira se a foto está nítida e sem reflexo.' : 'Confira se o cartão inteiro aparece, nítido e sem reflexo.';
       mostrar('conferir');
     }, 'image/jpeg', 0.92);
+  }
+
+  /**
+   * Atualização 301: a foto sai cortada no cartão, sem a mesa em volta, em resolução cheia.
+   * - Com os 4 cantos achados: o retângulo dos 4 quadrados mais uma folga de 14% da largura em cada lado (a borda do papel
+   *   fica a 6,5%; o resto é segurança para o cartão inclinado).
+   * - Foto no botão, sem os 4 cantos: só o que aparece na tela (o vídeo cobre a tela e corta as sobras).
+   */
+  function recorte(v) {
+    var VW = v.videoWidth, VH = v.videoHeight, x0, y0, x1, y1;
+    if (ultimos && ultimos.length === 4) {
+      var p = ultimos.map(function (c) { return [c[0] * VW, c[1] * VH]; });
+      var largura = (Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]) + Math.hypot(p[2][0] - p[3][0], p[2][1] - p[3][1])) / 2;
+      var m = 0.14 * largura;
+      x0 = Math.min(p[0][0], p[3][0]) - m; x1 = Math.max(p[1][0], p[2][0]) + m;
+      y0 = Math.min(p[0][1], p[1][1]) - m; y1 = Math.max(p[2][1], p[3][1]) + m;
+    } else {
+      var vw = window.innerWidth, vh = window.innerHeight, esc = Math.max(vw / VW, vh / VH);
+      var ox = (vw - VW * esc) / 2, oy = (vh - VH * esc) / 2;
+      x0 = -ox / esc; y0 = -oy / esc; x1 = (vw - ox) / esc; y1 = (vh - oy) / esc;
+    }
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+    x1 = Math.min(VW, Math.ceil(x1)); y1 = Math.min(VH, Math.ceil(y1));
+    if (x1 - x0 < 50 || y1 - y0 < 50) return { x: 0, y: 0, w: VW, h: VH };
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
 
   function recomecar() {
