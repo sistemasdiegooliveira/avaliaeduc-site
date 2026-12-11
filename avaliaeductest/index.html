@@ -38,7 +38,10 @@
         document.getElementById('semLink').style.display = 'block';
         return;
       }
-      quadro.src = SISTEMA_URL;
+      // Atualização 352: o link do convite (…?convite=XXXX-XXXX-XXXX) passa para o sistema. Só o código, no formato exato;
+      // qualquer outra coisa no endereço fica de fora. Quem confere se o convite vale é o servidor do sistema.
+      var m = /[?&]convite=([A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4})(?:&|#|$)/.exec(window.location.search + window.location.hash);
+      quadro.src = SISTEMA_URL + (m ? '?convite=' + m[1].toUpperCase() : '');
     })();
   </script>
   <!-- Atualização 299: câmera ao vivo do "Ler cartão" (o Apps Script não libera a câmera; esta página libera). -->
