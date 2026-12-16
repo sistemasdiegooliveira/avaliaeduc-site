@@ -6,7 +6,7 @@ Site do GitHub Pages que faz o AvaliaEduc abrir no domínio (Atualizações 284 
 - `juazeirodopiaui/index.html`: abre o sistema **oficial** de Juazeiro do Piauí (avaliaeduc.com.br/juazeirodopiaui, Atualização 296). Enquanto o `SISTEMA_URL` estiver vazio, a página mostra que o link ainda não foi configurado.
 - `index.html`: página de apresentação do endereço principal (Atualização 366), com o acesso de cada município e, no rodapé, o link do ambiente de testes.
 - `logo.png`: a logo usada na página de apresentação.
-- `imagens/`: as telas do sistema que passam no carrossel da página de apresentação (Atualização 367), com dados fictícios. Para trocar uma imagem, substitua o arquivo `.webp` com o mesmo nome (1920 × 1200).
+- `imagens/`: as telas do sistema que aparecem na seção "As telas do sistema" da página de apresentação (Atualizações 367 e 376), com dados fictícios. Para trocar uma imagem, substitua o arquivo `.webp` com o mesmo nome (1920 × 1200). `robo-ia.webp` (corpo inteiro, faixa da AvaliaEduc IA) e `robo.webp` (o pequeno, ao lado do aviso de acesso) são o robô da AvaliaEduc IA, com fundo transparente.
 - `404.html`: endereço que não existe volta para o início.
 - `CNAME`: o domínio (avaliaeduc.com.br).
 - `favicon.png`: o ícone da aba do navegador.

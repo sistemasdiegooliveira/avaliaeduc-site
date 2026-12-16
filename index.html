@@ -12,480 +12,490 @@
   <link rel="apple-touch-icon" href="/favicon.png">
   <!--
     Atualização 366: o endereço principal (avaliaeduc.com.br) é uma página de apresentação, com o acesso de cada município.
-    Atualização 367: imagens do sistema passando (carrossel). As imagens ficam em /imagens e usam dados fictícios.
-    MUNICÍPIO NOVO: copie o bloco <a class="municipio">…</a> abaixo, troque o nome e o endereço da pasta (ver README.md).
-    IMAGEM NOVA NO CARROSSEL: acrescente um <figure class="slide"> e um botão em .abas com o número seguinte em data-i.
+    Atualização 367: imagens do sistema passando. As imagens ficam em /imagens e usam dados fictícios.
+    Atualização 376: página redesenhada. A abertura mostra um cartão-resposta sendo preenchido e corrigido (o caminho do
+    sistema em poucos segundos); o robô da AvaliaEduc IA apresenta a IA (/imagens/robo-ia.webp, corpo inteiro, 378) e orienta o acesso (/imagens/robo.webp).
+    MUNICÍPIO NOVO: copie o bloco <a class="municipio">…</a> da seção Acesso, troque o nome e o endereço da pasta (ver README.md).
+    TELA NOVA: acrescente um <figure class="tela"> em .telas__quadro e um botão em .telas__lista com o número seguinte em data-i.
   -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    /*
+      Cores e letras (376)
+      - tinta  #183357: a cor da marca, para texto e botões
+      - guia   #8CCFC3: a "tinta de guia" dos formulários de leitura óptica, para as linhas e bolinhas do cartão
+      - grafite #22303F: a marcação do aluno
+      - verde  #0F7A72: ações e acertos; lima #5FC23A só nos detalhes da IA (a cor do robô)
+      - Lexend em tudo (fonte criada para a fluência de leitura): 600 nos títulos, 400 no texto
+    */
     :root {
-      --primaria: #183357;
-      --primaria-escura: #122540;
-      --verde: #1C9F67;
-      --accent: #0F7A72;
-      --accent-clara: #E3F3F1;
-      --fundo: #F5F6F8;
-      --card: #FFFFFF;
-      --borda: #E1E4E9;
-      --texto: #1F2933;
-      --texto-2: #5B6472;
-      --display: 'Lexend', 'Segoe UI', Arial, sans-serif;
-      --corpo: 'Inter', 'Segoe UI', Arial, sans-serif;
-      --tempo: 6s;
+      --tinta: #183357;
+      --tinta-escura: #10243F;
+      --texto: #1E2B3A;
+      --texto-2: #4E5D70;
+      --fundo: #EEF2F5;
+      --papel: #FFFFFF;
+      --linha: #D8E0E8;
+      --guia: #8CCFC3;
+      --guia-clara: #E3F3F0;
+      --grafite: #22303F;
+      --verde: #0F7A72;
+      --lima: #5FC23A;
+      --erro: #C2413A;
+      --titulo: 'Lexend', 'Segoe UI', Arial, sans-serif;
+      --corpo: 'Lexend', 'Segoe UI', Arial, sans-serif;
+      --tempo: 7s;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     html, body { margin: 0; }
-    body { font-family: var(--corpo); color: var(--texto); background: var(--fundo); -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--corpo); font-weight: 400; font-size: 17px; line-height: 1.65; color: var(--texto); background: var(--fundo); -webkit-font-smoothing: antialiased; }
     a { color: inherit; }
-    .largura { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    img { max-width: 100%; }
+    .largura { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+    h1, h2, h3 { font-family: var(--titulo); color: var(--tinta); margin: 0; }
+    h2 { font-weight: 600; font-size: 34px; line-height: 1.18; letter-spacing: -0.015em; }
+    .sub { margin: 14px 0 0; max-width: 34em; color: var(--texto-2); }
+
+    .botao {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 48px; padding: 0 22px; border-radius: 10px; border: 1.5px solid transparent;
+      font-family: var(--titulo); font-weight: 500; font-size: 16px; text-decoration: none; white-space: nowrap; cursor: pointer;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .botao--cheio { background: var(--tinta); color: #FFFFFF; }
+    .botao--cheio:hover { background: var(--tinta-escura); }
+    .botao--linha { background: transparent; color: var(--tinta); border-color: #B7C3D2; }
+    .botao--linha:hover { border-color: var(--tinta); background: var(--papel); }
+    a:focus-visible, button:focus-visible { outline: 3px solid rgba(15, 122, 114, 0.45); outline-offset: 3px; }
 
     /* ---------- Topo ---------- */
-    .topo { position: sticky; top: 0; z-index: 10; background: rgba(245, 246, 248, 0.86); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s; }
-    .topo.rolou { border-bottom-color: var(--borda); }
-    .topo .largura { height: 68px; display: flex; align-items: center; justify-content: space-between; }
+    .topo { position: sticky; top: 0; z-index: 10; background: rgba(238, 242, 245, 0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color .2s; }
+    .topo.rolou { border-bottom-color: var(--linha); }
+    .topo .largura { height: 72px; display: flex; align-items: center; justify-content: space-between; }
     .topo img { height: 38px; width: auto; display: block; }
-    .botao {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      height: 44px; padding: 0 20px; border-radius: 10px;
-      font-family: var(--display); font-weight: 500; font-size: 15px; text-decoration: none; white-space: nowrap;
-      transition: background .15s, border-color .15s;
-    }
-    .botao--cheio { background: var(--primaria); color: #FFFFFF; }
-    .botao--cheio:hover { background: var(--primaria-escura); }
-    .botao--vazio { background: #FFFFFF; color: var(--primaria); border: 1px solid #C9D3E0; }
-    .botao--vazio:hover { border-color: var(--primaria); }
-    .botao:focus-visible, .aba:focus-visible, .municipio:focus-visible, .seta:focus-visible { outline: 3px solid rgba(15, 122, 114, 0.4); outline-offset: 2px; }
-    .topo .botao { height: 40px; padding: 0 16px; font-size: 14px; }
+    .topo .botao { min-height: 42px; padding: 0 18px; font-size: 15px; }
 
-    /* ---------- Abertura ---------- */
-    .abertura {
-      position: relative; overflow: hidden;
-      padding: 56px 0 0;
-      background:
-        radial-gradient(900px 420px at 50% 0%, #E3EAF4 0%, rgba(227, 234, 244, 0) 70%),
-        var(--fundo);
-    }
-    .abertura::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background-image: radial-gradient(rgba(24, 51, 87, 0.07) 1px, transparent 1px);
-      background-size: 22px 22px;
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 75%); mask-image: linear-gradient(to bottom, #000 0%, transparent 75%);
-    }
-    .chamada { position: relative; text-align: center; max-width: 760px; margin: 0 auto; }
-    .selo {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; border-radius: 999px;
-      background: var(--accent-clara); color: var(--accent);
-      font-size: 13.5px; font-weight: 600;
-    }
-    .selo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--verde); }
-    h1 {
-      margin: 18px 0 0;
-      font-family: var(--display); font-weight: 600;
-      font-size: 46px; line-height: 1.12; letter-spacing: -0.02em;
-      color: var(--primaria);
-    }
-    h1 em { font-style: normal; color: var(--accent); }
-    .intro { margin: 18px auto 0; max-width: 620px; font-size: 17.5px; line-height: 1.6; color: var(--texto-2); }
-    .acoes { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    /* ---------- Abertura: o texto e o cartão-resposta ---------- */
+    .abertura { padding: 64px 0 96px; }
+    .abertura .largura { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 64px; align-items: center; }
+    h1 { font-weight: 600; font-size: 54px; line-height: 1.08; letter-spacing: -0.025em; }
+    .abertura .sub { font-size: 19px; line-height: 1.6; margin-top: 22px; }
+    .acoes { margin-top: 34px; display: flex; gap: 12px; flex-wrap: wrap; }
 
-    /* ---------- Carrossel ---------- */
-    .vitrine { position: relative; margin: 48px auto 0; max-width: 1040px; }
-    .janela {
-      position: relative;
-      background: #FFFFFF;
-      border: 1px solid #D9E0EA; border-bottom: 0;
-      border-radius: 14px 14px 0 0;
-      box-shadow: 0 30px 80px rgba(24, 51, 87, 0.18), 0 6px 18px rgba(24, 51, 87, 0.08);
+    /* A folha imita um cartão-resposta de leitura óptica: guias na cor de "tinta de guia", marcações a grafite e os
+       quatro quadrados pretos dos cantos, que o leitor do sistema usa para achar a folha. */
+    .folha {
+      position: relative; margin: 0; background: var(--papel); border-radius: 6px;
+      padding: 34px 38px 38px;
+      box-shadow: 0 1px 0 var(--linha), 0 28px 60px -24px rgba(24, 51, 87, 0.35);
+      transform: rotate(1.2deg);
     }
-    .janela__barra { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #F1F4F8; border-bottom: 1px solid #E1E6EE; border-radius: 14px 14px 0 0; }
-    .janela__barra i { width: 11px; height: 11px; border-radius: 50%; background: #D3DAE4; }
-    .janela__barra span {
-      margin: 0 auto; transform: translateX(-24px);
-      padding: 4px 16px; border-radius: 7px; background: #FFFFFF; border: 1px solid #E1E6EE;
-      font-size: 12.5px; color: var(--texto-2);
-    }
-    .slides { position: relative; aspect-ratio: 16 / 10; background: #F5F6F8; overflow: hidden; }
-    .slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .7s ease; }
-    .slide img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; transform: scale(1.035); transform-origin: 30% 20%; transition: transform calc(var(--tempo) + 1s) ease-out; }
-    .slide.ativo { opacity: 1; z-index: 1; }
-    .slide.ativo img { transform: scale(1); }
-    .seta {
-      position: absolute; top: calc(50% + 19px); z-index: 3; transform: translateY(-50%);
-      width: 44px; height: 44px; border-radius: 50%; border: 1px solid #D9E0EA;
-      background: rgba(255, 255, 255, 0.94); color: var(--primaria);
-      display: grid; place-items: center; cursor: pointer;
-      box-shadow: 0 6px 18px rgba(24, 51, 87, 0.15);
-      opacity: 0; transition: opacity .2s;
-    }
-    .vitrine:hover .seta, .seta:focus-visible { opacity: 1; }
-    .seta--esq { left: -22px; }
-    .seta--dir { right: -22px; }
+    .folha__canto { position: absolute; width: 14px; height: 14px; background: var(--grafite); }
+    .folha__canto--1 { top: 12px; left: 12px; } .folha__canto--2 { top: 12px; right: 12px; }
+    .folha__canto--3 { bottom: 12px; left: 12px; } .folha__canto--4 { bottom: 12px; right: 12px; }
+    .folha__cab { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 0 0 14px; border-bottom: 1.5px solid var(--guia); }
+    .folha__titulo { font-family: var(--titulo); font-weight: 600; font-size: 17px; color: var(--tinta); }
+    .folha__aluno { font-size: 14px; color: var(--texto-2); text-align: right; }
+    .folha__letras, .linha { display: grid; grid-template-columns: 34px repeat(4, 30px) 1fr 26px; align-items: center; column-gap: 10px; }
+    .folha__letras { padding: 12px 0 4px; font-family: var(--titulo); font-size: 12.5px; color: var(--verde); text-align: center; }
+    .folha__letras span:last-child, .folha__letras span:nth-child(6) { text-align: left; }
+    .folha__linhas { position: relative; }
+    .linha { height: 40px; border-bottom: 1px dashed var(--guia-clara); }
+    .linha:last-child { border-bottom: 0; }
+    .linha__q { font-family: var(--titulo); font-size: 14px; color: var(--verde); }
+    .bolha { position: relative; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--guia); justify-self: center; }
+    .bolha.marcada::after { content: ""; position: absolute; inset: 2.5px; border-radius: 50%; background: var(--grafite); animation: marcar .26s ease-out both; animation-delay: calc(0.5s + var(--i) * 0.17s); }
+    .bolha.gabarito { animation: gabarito .35s ease-out both; animation-delay: calc(2.75s + var(--i) * 0.05s); }
+    .linha__hab { font-family: var(--titulo); font-size: 12.5px; color: var(--texto-2); animation: aparecer .35s ease-out both; animation-delay: calc(2.75s + var(--i) * 0.05s); }
+    .linha__res { width: 24px; height: 24px; animation: aparecer .35s ease-out both; animation-delay: calc(2.75s + var(--i) * 0.05s); }
+    .linha__res svg { display: block; }
+    .leitura { position: absolute; left: -10px; right: -10px; top: 0; height: 3px; border-radius: 2px; background: var(--verde); box-shadow: 0 0 14px 3px rgba(15, 122, 114, 0.35); opacity: 0; animation: ler 1.05s ease-in-out 1.75s both; }
+    .folha__fim { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1.5px solid var(--guia); animation: aparecer .4s ease-out 3.25s both; }
+    .folha__nota { font-family: var(--titulo); font-weight: 600; font-size: 18px; color: var(--tinta); }
+    .folha__retomar { font-size: 14px; color: var(--texto-2); text-align: right; }
+    .folha__retomar b { color: var(--erro); font-family: var(--titulo); font-weight: 600; }
+    /* A folha só começa a ser preenchida quando aparece na tela (no celular ela fica abaixo do texto) */
+    .folha.espera *, .folha.espera *::after { animation-play-state: paused !important; }
+    @keyframes marcar { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes gabarito { from { box-shadow: 0 0 0 0 rgba(15, 122, 114, 0); border-color: var(--guia); } to { box-shadow: 0 0 0 3px rgba(15, 122, 114, 0.22); border-color: var(--verde); } }
+    @keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes ler { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
 
-    .legenda {
-      position: relative; z-index: 2;
-      background: #FFFFFF; border: 1px solid #D9E0EA;
-      border-radius: 0 0 14px 14px;
-      box-shadow: 0 30px 80px rgba(24, 51, 87, 0.12);
-      padding: 18px 24px 20px;
-      display: flex; align-items: center; gap: 24px;
+    /* ---------- Telas do sistema ---------- */
+    .telas { background: var(--papel); padding: 96px 0; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+    .telas__cab { max-width: 640px; }
+    .telas__corpo { margin-top: 44px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 40px; align-items: start; }
+    .telas__lista { display: flex; flex-direction: column; }
+    .item {
+      position: relative; text-align: left; background: none; border: 0; border-left: 2px solid var(--linha);
+      padding: 12px 0 12px 20px; cursor: pointer; font: inherit; color: var(--texto-2);
     }
-    .legenda__texto { flex: 1; min-width: 0; }
-    .legenda__titulo { margin: 0; font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--primaria); }
-    .legenda__desc { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--texto-2); }
-    .legenda__num { flex: none; font-family: var(--display); font-size: 13px; color: var(--texto-2); }
-    .legenda__num b { color: var(--primaria); }
+    .item__nome { display: block; font-family: var(--titulo); font-weight: 500; font-size: 17px; color: inherit; }
+    .item__desc { display: none; margin-top: 6px; font-size: 15px; line-height: 1.55; color: var(--texto-2); }
+    .item:hover { color: var(--tinta); }
+    .item.ativo { color: var(--tinta); }
+    .item.ativo .item__desc { display: block; }
+    .item__barra { position: absolute; left: -2px; top: 0; width: 2px; height: 0; background: var(--verde); }
+    .item.ativo .item__barra { height: 100%; }
+    .rodando .item.ativo .item__barra { animation: encher var(--tempo) linear forwards; }
+    @keyframes encher { from { height: 0; } to { height: 100%; } }
+    .telas__quadro { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: var(--fundo); border: 1px solid var(--linha); box-shadow: 0 24px 60px -28px rgba(24, 51, 87, 0.35); }
+    .tela { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .5s ease; }
+    .tela.ativa { opacity: 1; z-index: 1; }
+    .tela img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+    .telas__nota { grid-column: 2; margin: -26px 0 0; font-size: 14px; color: var(--texto-2); }
+    .telas__desc-celular { display: none; }
 
-    .abas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px auto 0; max-width: 1040px; }
-    .aba {
-      position: relative; overflow: hidden;
-      height: 38px; padding: 0 16px; border-radius: 999px;
-      border: 1px solid var(--borda); background: #FFFFFF; color: var(--texto-2);
-      font-family: var(--corpo); font-size: 13.5px; font-weight: 600; cursor: pointer;
-      transition: color .15s, border-color .15s, background .15s;
-    }
-    .aba:hover { color: var(--primaria); border-color: #C9D3E0; }
-    .aba.ativa { color: #FFFFFF; background: var(--primaria); border-color: var(--primaria); }
-    .aba__barra { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: #7FD1B6; }
-    .aba.ativa .aba__barra { animation: encher var(--tempo) linear forwards; }
-    .pausado .aba.ativa .aba__barra { animation-play-state: paused; }
-    @keyframes encher { from { width: 0; } to { width: 100%; } }
+    /* ---------- Cada parte da rede ---------- */
+    .papeis { padding: 96px 0; }
+    .papeis__grade { margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+    .papel { border-top: 3px solid var(--tinta); padding-top: 20px; }
+    .papel:nth-child(2) { border-top-color: var(--verde); }
+    .papel:nth-child(3) { border-top-color: var(--guia); }
+    .papel h3 { font-weight: 600; font-size: 21px; }
+    .papel p { margin: 6px 0 0; font-size: 15.5px; color: var(--texto-2); }
+    .papel ul { margin: 18px 0 0; padding: 0; list-style: none; }
+    .papel li { position: relative; padding: 9px 0 9px 26px; border-top: 1px solid var(--linha); font-size: 16px; line-height: 1.5; }
+    .papel li::before { content: ""; position: absolute; left: 0; top: 14px; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--guia); }
 
-    /* ---------- Seções ---------- */
-    .secao { padding: 88px 0 0; }
-    .secao__cabeca { text-align: center; max-width: 640px; margin: 0 auto 32px; }
-    .rotulo { font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-    h2 { margin: 10px 0 0; font-family: var(--display); font-weight: 600; font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; color: var(--primaria); }
-    .secao__cabeca p { margin: 12px 0 0; font-size: 16px; line-height: 1.6; color: var(--texto-2); }
-
-    /* ---------- Recursos ---------- */
-    .recursos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .recurso {
-      background: #FFFFFF; border: 1px solid var(--borda); border-radius: 16px; padding: 24px;
-      transition: transform .2s, box-shadow .2s, opacity .6s ease;
-    }
-    .recurso:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(24, 51, 87, 0.10); }
-    .recurso__icone { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-clara); color: var(--accent); }
-    .recurso h3 { margin: 16px 0 8px; font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--primaria); }
-    .recurso p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--texto-2); }
+    /* ---------- AvaliaEduc IA ---------- */
+    .ia { background: var(--tinta); color: #FFFFFF; padding: 88px 0; overflow: hidden; }
+    .ia .largura { display: grid; grid-template-columns: 260px minmax(0, 1fr) minmax(0, 380px); gap: 48px; align-items: center; }
+    .ia__robo { width: 260px; height: auto; display: block; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.3)); }
+    .ia h2 { color: #FFFFFF; }
+    .ia .sub { color: rgba(255, 255, 255, 0.8); }
+    .ia__marca { display: inline-block; margin-bottom: 14px; padding: 4px 12px; border-radius: 999px; background: rgba(95, 194, 58, 0.16); color: #A6E68C; font-family: var(--titulo); font-size: 14px; }
+    .questao { background: var(--papel); color: var(--texto); border-radius: 10px; padding: 22px 22px 18px; box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.45); }
+    .questao__hab { font-family: var(--titulo); font-weight: 600; font-size: 13px; color: var(--verde); }
+    .questao__hab-nome { display: block; font-size: 13.5px; color: var(--texto-2); }
+    .questao__enun { margin: 6px 0 12px; font-size: 16px; line-height: 1.5; color: var(--texto); }
+    .questao ol { margin: 0; padding: 0; list-style: none; }
+    .questao li { display: flex; gap: 10px; align-items: baseline; padding: 6px 8px; border-radius: 6px; font-size: 15px; line-height: 1.45; }
+    .questao li b { font-family: var(--titulo); font-weight: 600; color: var(--tinta); }
+    .questao li.certa { background: var(--guia-clara); }
+    .questao li small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--verde); }
+    .questao__por { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--linha); font-size: 14px; line-height: 1.5; color: var(--texto-2); }
 
     /* ---------- Acesso ---------- */
-    .acesso {
-      max-width: 620px; margin: 0 auto;
-      background: var(--card); border: 1px solid var(--borda); border-radius: 18px;
-      box-shadow: 0 10px 32px rgba(27, 58, 92, 0.10);
-      padding: 22px;
-    }
+    .acesso { padding: 96px 0 104px; }
+    .acesso .largura { max-width: 760px; }
+    .acesso h2 { text-align: center; }
+    .guia { display: flex; align-items: flex-end; gap: 14px; margin: 30px 0 18px; }
+    .guia img { width: 76px; height: auto; flex: none; }
+    .guia p { position: relative; margin: 0 0 12px; padding: 14px 18px; background: var(--papel); border: 1px solid var(--linha); border-radius: 14px 14px 14px 4px; font-size: 16.5px; line-height: 1.5; }
     .municipios { display: flex; flex-direction: column; gap: 10px; }
     .municipio {
-      display: flex; align-items: center; gap: 14px;
-      padding: 14px 16px; border: 1px solid var(--borda); border-radius: 12px;
-      text-decoration: none; color: inherit;
-      transition: border-color .15s, box-shadow .15s, background .15s;
+      display: flex; align-items: center; gap: 16px;
+      padding: 18px 20px; background: var(--papel); border: 1.5px solid var(--linha); border-radius: 12px;
+      text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s;
     }
-    .municipio:hover { border-color: #B9C6D8; background: #FAFBFD; box-shadow: 0 2px 10px rgba(27, 58, 92, 0.07); }
-    .municipio__icone { flex: none; width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-clara); color: var(--accent); }
-    .municipio__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .municipio__nome { font-family: var(--display); font-weight: 600; font-size: 16.5px; color: var(--primaria); }
-    .municipio__orgao { font-size: 13.5px; color: var(--texto-2); }
-    .municipio__ir { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px; border-radius: 10px; background: var(--primaria); color: #FFFFFF; font-family: var(--display); font-weight: 500; font-size: 14px; }
-    .municipio:hover .municipio__ir { background: var(--primaria-escura); }
+    .municipio:hover { border-color: var(--tinta); box-shadow: 0 10px 26px -14px rgba(24, 51, 87, 0.35); }
+    .municipio__texto { flex: 1; min-width: 0; }
+    .municipio__nome { display: block; font-family: var(--titulo); font-weight: 600; font-size: 19px; color: var(--tinta); }
+    .municipio__orgao { display: block; font-size: 15px; color: var(--texto-2); }
+    .municipio__ir { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 10px; background: var(--tinta); color: #FFFFFF; font-family: var(--titulo); font-weight: 500; font-size: 15px; }
+    .municipio:hover .municipio__ir { background: var(--tinta-escura); }
 
-    /* ---------- Faixa final e rodapé ---------- */
-    .faixa { margin-top: 88px; background: linear-gradient(135deg, #183357 0%, #1E4470 55%, #0F7A72 130%); color: #FFFFFF; }
-    .faixa .largura { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-top: 48px; padding-bottom: 48px; }
-    .faixa h2 { margin: 0; color: #FFFFFF; font-size: 28px; }
-    .faixa p { margin: 8px 0 0; color: rgba(255, 255, 255, 0.78); font-size: 15.5px; line-height: 1.55; max-width: 560px; }
-    .faixa .botao--cheio { background: #FFFFFF; color: var(--primaria); }
-    .faixa .botao--cheio:hover { background: #E8EEF6; }
+    footer { border-top: 1px solid var(--linha); background: var(--papel); }
+    footer .largura { display: flex; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 26px; font-size: 14px; color: var(--texto-2); }
+    footer p { margin: 0; }
+    footer a { color: var(--tinta); text-underline-offset: 3px; }
 
-    footer { background: #122540; color: rgba(255, 255, 255, 0.66); }
-    footer .largura { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 20px; padding-bottom: 24px; font-size: 13px; line-height: 1.6; }
-    footer a { color: rgba(255, 255, 255, 0.66); text-underline-offset: 2px; }
-    footer a:hover { color: #FFFFFF; }
-
-    /* ---------- Aparecer ao rolar ---------- */
-    .surge { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
-    .surge.visivel { opacity: 1; transform: none; }
-
-    @media (max-width: 900px) {
-      .recursos { grid-template-columns: 1fr 1fr; }
-      .seta { display: none; }
+    @media (max-width: 960px) {
+      .abertura .largura { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+      .folha { max-width: 520px; transform: rotate(0.8deg); }
+      .telas__corpo { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .telas__lista { order: 2; flex-direction: row; overflow-x: auto; gap: 8px; scrollbar-width: none; margin: 0 -28px; padding: 0 28px 4px; }
+      .telas__lista::-webkit-scrollbar { display: none; }
+      .item { flex: none; border: 1.5px solid var(--linha); border-radius: 999px; padding: 8px 16px; }
+      .item__nome { font-size: 15px; }
+      .item.ativo { background: var(--tinta); border-color: var(--tinta); color: #FFFFFF; }
+      .item.ativo .item__desc, .item__barra { display: none; }
+      .telas__quadro { order: 1; }
+      .telas__desc-celular { display: block; order: 3; margin: 4px 0 0; font-size: 15.5px; color: var(--texto-2); }
+      .telas__nota { order: 4; grid-column: auto; margin: 0; }
+      .papeis__grade { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+      .ia .largura { grid-template-columns: 140px minmax(0, 1fr); }
+      .ia__robo { width: 140px; }
+      .questao { grid-column: 1 / -1; }
     }
     @media (max-width: 640px) {
-      .largura { padding: 0 18px; }
+      body { font-size: 16.5px; }
+      .largura { padding: 0 20px; }
+      .topo .largura { height: 64px; }
       .topo img { height: 32px; }
-      .topo .botao { height: 36px; padding: 0 12px; font-size: 13px; }
-      .abertura { padding-top: 36px; }
-      h1 { font-size: 32px; }
-      .intro { font-size: 16px; }
+      .topo .botao { min-height: 40px; padding: 0 14px; font-size: 14px; }
+      .abertura { padding: 36px 0 64px; }
+      h1 { font-size: 35px; }
+      .abertura .sub { font-size: 17px; }
       .acoes .botao { flex: 1 1 100%; }
-      .vitrine { margin-top: 32px; }
-      .janela__barra { height: 26px; border-radius: 10px 10px 0 0; }
-      .janela { border-radius: 10px 10px 0 0; }
-      .janela__barra span { display: none; }
-      .janela__barra i { width: 8px; height: 8px; }
-      .legenda { padding: 14px 16px 16px; border-radius: 0 0 10px 10px; }
-      .legenda__titulo { font-size: 16px; }
-      .legenda__desc { font-size: 13.5px; }
-      .legenda__num { display: none; }
-      .abas { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 2px 18px 6px; margin-left: -18px; margin-right: -18px; scrollbar-width: none; }
-      .abas::-webkit-scrollbar { display: none; }
-      .aba { flex: none; }
-      .secao { padding-top: 64px; }
-      h2 { font-size: 26px; }
-      .acesso { padding: 14px; }
+      h2 { font-size: 27px; }
+      .folha { padding: 32px 22px 36px; transform: none; }
+      .folha__letras, .linha { grid-template-columns: 26px repeat(4, 26px) 1fr 22px; column-gap: 7px; }
+      .bolha { width: 23px; height: 23px; }
+      .linha__hab { font-size: 12px; }
+      .folha__cab { flex-direction: column; gap: 2px; }
+      .folha__aluno { text-align: left; }
+      .folha__fim { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .folha__retomar { text-align: left; }
+      .telas, .papeis { padding: 64px 0; }
+      .telas__lista { margin: 0 -20px; padding: 0 20px 4px; }
+      .ia { padding: 64px 0; }
+      .ia .largura { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .ia__robo { width: 96px; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.3));   /* 377: menor no celular; 378: robô de corpo inteiro */ }
+      .acesso { padding: 64px 0 72px; }
+      .guia img { width: 48px; }
       .municipio { flex-wrap: wrap; }
       .municipio__ir { width: 100%; justify-content: center; }
-      .recursos { grid-template-columns: 1fr; }
-      .faixa { margin-top: 64px; }
-      .faixa .largura { flex-direction: column; align-items: stretch; text-align: center; }
-      .faixa h2 { font-size: 24px; }
-      footer .largura { flex-direction: column; text-align: center; }
+      footer .largura { flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      *, *::before, *::after { transition: none !important; animation: none !important; }
-      .surge { opacity: 1; transform: none; }
+      *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }
+      .leitura { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="topo" id="topo">
     <div class="largura">
-      <a href="/" aria-label="AvaliaEduc — início"><img src="/logo.png" alt="AvaliaEduc" width="640" height="239"></a>
-      <a class="botao botao--cheio" href="#acesso">Acessar o sistema</a>
+      <a href="/" aria-label="AvaliaEduc, início"><img src="/logo.png" alt="AvaliaEduc" width="640" height="239"></a>
+      <a class="botao botao--cheio" href="#acesso">Entrar no sistema</a>
     </div>
   </header>
 
   <main>
     <section class="abertura">
       <div class="largura">
-        <div class="chamada">
-          <span class="selo">Avaliação educacional da rede municipal</span>
-          <h1>Da prova aplicada ao <em>resultado que orienta</em> a sala de aula</h1>
-          <p class="intro">O AvaliaEduc reúne o lançamento das respostas, a leitura do cartão-resposta e a análise de desempenho por turma, escola e rede, com as habilidades da BNCC em cada questão.</p>
-          <div class="acoes">
-            <a class="botao botao--cheio" href="#acesso">Acessar o sistema
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
-            </a>
-            <a class="botao botao--vazio" href="#recursos">Conhecer os recursos</a>
-          </div>
-        </div>
-
-        <div class="vitrine" id="vitrine" aria-roledescription="carrossel" aria-label="Telas do sistema">
-          <div class="janela">
-            <div class="janela__barra" aria-hidden="true"><i></i><i></i><i></i><span>avaliaeduc.com.br</span></div>
-            <div class="slides">
-              <figure class="slide ativo" data-titulo="Lançamento das respostas" data-desc="O professor marca a resposta de cada aluno, questão por questão, direto na tela, e passa para o próximo.">
-                <img src="/imagens/lancamento.webp" alt="Tela de lançamento com as respostas de um aluno" width="1920" height="1200">
-              </figure>
-              <figure class="slide" data-titulo="Cartão-resposta lido pela câmera" data-desc="Cada aluno recebe o seu cartão. O celular ou o scanner lê as marcações e as respostas entram no sistema.">
-                <img src="/imagens/cartao.webp" alt="Cartão-resposta preenchido e o resultado da leitura" width="1920" height="1200" loading="lazy">
-              </figure>
-              <figure class="slide" data-titulo="Desempenho da turma" data-desc="Participação, acerto nas objetivas e desempenho nas construídas, com um resumo do que pede mais atenção.">
-                <img src="/imagens/turma.webp" alt="Painel de desempenho de uma turma" width="1920" height="1200" loading="lazy">
-              </figure>
-              <figure class="slide" data-titulo="Acertos por questão e habilidade" data-desc="Cada questão com o código da habilidade da BNCC. As questões abaixo de 50% aparecem em destaque.">
-                <img src="/imagens/questoes.webp" alt="Gráfico de acertos por questão" width="1920" height="1200" loading="lazy">
-              </figure>
-              <figure class="slide" data-titulo="Grupos de reforço" data-desc="Quem precisa de retomada em cada habilidade, pronto para o planejamento das aulas.">
-                <img src="/imagens/reforco.webp" alt="Grupos de reforço por habilidade" width="1920" height="1200" loading="lazy">
-              </figure>
-              <figure class="slide" data-titulo="Visão da rede" data-desc="A Secretaria acompanha a participação e os resultados de todas as escolas em um só painel.">
-                <img src="/imagens/rede.webp" alt="Painel de desempenho da rede municipal" width="1920" height="1200" loading="lazy">
-              </figure>
-              <figure class="slide" data-titulo="Comparação entre escolas" data-desc="O acerto de cada escola em relação à média da rede, para direcionar o acompanhamento.">
-                <img src="/imagens/ranking.webp" alt="Ranking de escolas por acerto" width="1920" height="1200" loading="lazy">
-              </figure>
-            </div>
-            <button class="seta seta--esq" type="button" data-passo="-1" aria-label="Tela anterior">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
-            </button>
-            <button class="seta seta--dir" type="button" data-passo="1" aria-label="Próxima tela">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
-            </button>
-          </div>
-          <div class="legenda" aria-live="polite">
-            <div class="legenda__texto">
-              <p class="legenda__titulo" id="legTitulo">Lançamento das respostas</p>
-              <p class="legenda__desc" id="legDesc">O professor marca a resposta de cada aluno, questão por questão, direto na tela, e passa para o próximo.</p>
-            </div>
-            <div class="legenda__num"><b id="legNum">1</b> de <span id="legTotal">7</span></div>
-          </div>
-          <div class="abas" role="tablist" aria-label="Escolher tela">
-            <button class="aba ativa" type="button" role="tab" data-i="0">Lançamento<span class="aba__barra"></span></button>
-            <button class="aba" type="button" role="tab" data-i="1">Cartão-resposta<span class="aba__barra"></span></button>
-            <button class="aba" type="button" role="tab" data-i="2">Turma<span class="aba__barra"></span></button>
-            <button class="aba" type="button" role="tab" data-i="3">Questões<span class="aba__barra"></span></button>
-            <button class="aba" type="button" role="tab" data-i="4">Reforço<span class="aba__barra"></span></button>
-            <button class="aba" type="button" role="tab" data-i="5">Rede<span class="aba__barra"></span></button>
-            <button class="aba" type="button" role="tab" data-i="6">Escolas<span class="aba__barra"></span></button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="secao" id="recursos">
-      <div class="largura">
-        <div class="secao__cabeca surge">
-          <span class="rotulo">Recursos</span>
-          <h2>Tudo o que a avaliação precisa, em um só lugar</h2>
-          <p>Da criação da prova pela Secretaria ao relatório de cada aluno, cada etapa tem a sua ferramenta.</p>
-        </div>
-        <div class="recursos">
-          <div class="recurso surge">
-            <div class="recurso__icone"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="M8 16h5"></path></svg></div>
-            <h3>Provas da rede</h3>
-            <p>A Secretaria cria a prova, define os cadernos por etapa e acompanha o andamento em todas as escolas.</p>
-          </div>
-          <div class="recurso surge">
-            <div class="recurso__icone"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><circle cx="9" cy="9" r="1.6"></circle><circle cx="15" cy="9" r="1.6"></circle><circle cx="9" cy="15" r="1.6"></circle><path d="M14 15h3"></path></svg></div>
-            <h3>Lançamento e cartão-resposta</h3>
-            <p>Respostas lançadas na tela ou lidas do cartão-resposta pela câmera do celular ou pelo scanner.</p>
-          </div>
-          <div class="recurso surge">
-            <div class="recurso__icone"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h10"></path><path d="M17 17l2 2 3-4"></path></svg></div>
-            <h3>Matriz BNCC e gabarito</h3>
-            <p>Cada questão ligada à sua habilidade da BNCC, com o gabarito liberado às escolas no momento definido.</p>
-          </div>
-          <div class="recurso surge">
-            <div class="recurso__icone"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg></div>
-            <h3>Desempenho por turma e rede</h3>
-            <p>Gráficos por questão, habilidade e disciplina, da turma à rede, com apresentação em tela cheia e PDF.</p>
-          </div>
-          <div class="recurso surge">
-            <div class="recurso__icone"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 11h5"></path><path d="M18.5 8.5v5"></path></svg></div>
-            <h3>Grupos de reforço</h3>
-            <p>Os alunos que precisam de retomada em cada habilidade, com atividades sugeridas para o planejamento.</p>
-          </div>
-          <div class="recurso surge">
-            <div class="recurso__icone"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 14l2 2 4-4"></path></svg></div>
-            <h3>Relatório do aluno</h3>
-            <p>Uma folha por aluno com o resultado em cada disciplina e a evolução entre as avaliações.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="secao" id="acesso">
-      <div class="largura">
-        <div class="secao__cabeca surge">
-          <span class="rotulo">Acesso</span>
-          <h2>Entre no sistema do seu município</h2>
-          <p>Selecione o município e entre com o usuário e a senha fornecidos pela Secretaria.</p>
-        </div>
-        <div class="acesso surge">
-          <div class="municipios">
-            <a class="municipio" href="/juazeirodopiaui/">
-              <span class="municipio__icone" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V10l7-5 7 5v11"></path><path d="M10 21v-5h4v5"></path></svg>
-              </span>
-              <span class="municipio__texto">
-                <span class="municipio__nome">Juazeiro do Piauí</span>
-                <span class="municipio__orgao">Secretaria Municipal de Educação</span>
-              </span>
-              <span class="municipio__ir">Acessar
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg>
-              </span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="faixa">
-      <div class="largura">
         <div>
-          <h2>Acompanhe a aprendizagem da sua rede</h2>
-          <p>Cada município tem o seu próprio sistema, com as suas escolas, turmas e provas.</p>
+          <h1>Da prova aplicada ao planejamento da próxima aula</h1>
+          <p class="sub">O AvaliaEduc é o sistema de avaliações da rede municipal. A Secretaria monta a prova, a escola lança as respostas ou lê o cartão-resposta pelo celular, e o professor vê o que cada aluno precisa retomar, habilidade por habilidade da BNCC.</p>
+          <div class="acoes">
+            <a class="botao botao--cheio" href="#acesso">Entrar no sistema</a>
+            <a class="botao botao--linha" href="#telas">Ver as telas</a>
+          </div>
         </div>
-        <a class="botao botao--cheio" href="#acesso">Acessar o sistema</a>
+
+        <!-- O caminho do sistema em uma folha: o aluno marca, o leitor passa, o resultado aparece por habilidade -->
+        <figure class="folha" role="img" aria-label="Cartão-resposta de exemplo: 8 questões marcadas, lidas e corrigidas, com 6 certas e duas habilidades para retomar.">
+          <i class="folha__canto folha__canto--1"></i><i class="folha__canto folha__canto--2"></i><i class="folha__canto folha__canto--3"></i><i class="folha__canto folha__canto--4"></i>
+          <div class="folha__cab" aria-hidden="true">
+            <span class="folha__titulo">Cartão-resposta</span>
+            <span class="folha__aluno">Ana Clara Souza, 5º ano A</span>
+          </div>
+          <div class="folha__letras" aria-hidden="true"><span></span><span>A</span><span>B</span><span>C</span><span>D</span><span>Habilidade</span><span></span></div>
+          <div class="folha__linhas" id="folhaLinhas" aria-hidden="true"><span class="leitura"></span></div>
+          <div class="folha__fim" aria-hidden="true">
+            <span class="folha__nota">6 de 8 certas</span>
+            <span class="folha__retomar">Retomar: <b>EF35LP26</b> e <b>EF04MA07</b></span>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="telas" id="telas">
+      <div class="largura">
+        <div class="telas__cab">
+          <h2>As telas do sistema</h2>
+          <p class="sub">Do lançamento das respostas ao painel da rede.</p>
+        </div>
+        <div class="telas__corpo" id="vitrine" aria-roledescription="carrossel" aria-label="Telas do sistema">
+          <div class="telas__lista" role="tablist" aria-label="Escolher tela">
+            <button class="item ativo" type="button" role="tab" data-i="0"><span class="item__barra"></span><span class="item__nome">Lançamento</span><span class="item__desc">O professor marca a resposta de cada aluno, questão por questão, e passa para o próximo.</span></button>
+            <button class="item" type="button" role="tab" data-i="1"><span class="item__barra"></span><span class="item__nome">Cartão-resposta</span><span class="item__desc">Cada aluno recebe o seu cartão. O celular ou o scanner lê as marcações e as respostas entram no sistema.</span></button>
+            <button class="item" type="button" role="tab" data-i="2"><span class="item__barra"></span><span class="item__nome">Desempenho da turma</span><span class="item__desc">Participação, acerto nas objetivas e desempenho nas construídas, com o que pede mais atenção.</span></button>
+            <button class="item" type="button" role="tab" data-i="3"><span class="item__barra"></span><span class="item__nome">Acertos por questão</span><span class="item__desc">Cada questão com o código da habilidade da BNCC. As que ficaram abaixo de 50% aparecem em destaque.</span></button>
+            <button class="item" type="button" role="tab" data-i="4"><span class="item__barra"></span><span class="item__nome">Grupos de reforço</span><span class="item__desc">Quem precisa de retomada em cada habilidade, pronto para o planejamento das aulas.</span></button>
+            <button class="item" type="button" role="tab" data-i="5"><span class="item__barra"></span><span class="item__nome">Visão da rede</span><span class="item__desc">A Secretaria acompanha a participação e os resultados de todas as escolas em um só painel.</span></button>
+            <button class="item" type="button" role="tab" data-i="6"><span class="item__barra"></span><span class="item__nome">Comparação entre escolas</span><span class="item__desc">O acerto de cada escola em relação à média da rede, para direcionar o acompanhamento.</span></button>
+          </div>
+          <div class="telas__quadro">
+            <figure class="tela ativa"><img src="/imagens/lancamento.webp" alt="Tela de lançamento com as respostas de um aluno" width="1920" height="1200"></figure>
+            <figure class="tela"><img src="/imagens/cartao.webp" alt="Cartão-resposta preenchido e o resultado da leitura" width="1920" height="1200" loading="lazy"></figure>
+            <figure class="tela"><img src="/imagens/turma.webp" alt="Painel de desempenho de uma turma" width="1920" height="1200" loading="lazy"></figure>
+            <figure class="tela"><img src="/imagens/questoes.webp" alt="Gráfico de acertos por questão" width="1920" height="1200" loading="lazy"></figure>
+            <figure class="tela"><img src="/imagens/reforco.webp" alt="Grupos de reforço por habilidade" width="1920" height="1200" loading="lazy"></figure>
+            <figure class="tela"><img src="/imagens/rede.webp" alt="Painel de desempenho da rede municipal" width="1920" height="1200" loading="lazy"></figure>
+            <figure class="tela"><img src="/imagens/ranking.webp" alt="Ranking de escolas por acerto" width="1920" height="1200" loading="lazy"></figure>
+          </div>
+          <p class="telas__desc-celular" id="descCelular" aria-live="polite">O professor marca a resposta de cada aluno, questão por questão, e passa para o próximo.</p>
+          <p class="telas__nota">As telas mostram dados fictícios.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="papeis">
+      <div class="largura">
+        <h2>Cada parte da rede faz a sua etapa</h2>
+        <p class="sub">Cada pessoa entra com o próprio usuário e vê só o que é da sua função e da sua escola.</p>
+        <div class="papeis__grade">
+          <div class="papel">
+            <h3>Secretaria de Educação</h3>
+            <p>Organiza a avaliação da rede.</p>
+            <ul>
+              <li>Cria as provas e os cadernos de cada etapa</li>
+              <li>Liga cada questão à habilidade da BNCC e libera o gabarito</li>
+              <li>Acompanha o lançamento em todas as escolas</li>
+              <li>Compara os resultados entre escolas e entre avaliações</li>
+            </ul>
+          </div>
+          <div class="papel">
+            <h3>Gestão da escola</h3>
+            <p>Prepara a escola para a prova.</p>
+            <ul>
+              <li>Cadastra as turmas e os alunos</li>
+              <li>Vincula os alunos às provas e imprime os cartões-resposta</li>
+              <li>Cuida das transferências entre escolas da rede</li>
+              <li>Acompanha o desempenho de cada turma</li>
+            </ul>
+          </div>
+          <div class="papel">
+            <h3>Professor</h3>
+            <p>Lança e usa o resultado em sala.</p>
+            <ul>
+              <li>Lança as respostas na tela ou lê o cartão pelo celular</li>
+              <li>Vê os acertos por questão e por habilidade</li>
+              <li>Monta os grupos de reforço com atividades de retomada</li>
+              <li>Gera o relatório de cada aluno</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ia" aria-labelledby="iaTitulo">
+      <div class="largura">
+        <img class="ia__robo" src="/imagens/robo-ia.webp" alt="Robô da AvaliaEduc IA, de capelo, fazendo sinal de positivo" width="472" height="620" loading="lazy">
+        <div>
+          <span class="ia__marca">AvaliaEduc IA</span>
+          <h2 id="iaTitulo">Questões novas a partir da habilidade</h2>
+          <p class="sub">Escolha a etapa e a habilidade da BNCC. A IA escreve o texto de apoio e as questões no padrão das avaliações externas, com a resolução e o gabarito. Também cria questões a partir de uma imagem, como uma tirinha, um gráfico ou um mapa. O professor revisa tudo antes de usar.</p>
+        </div>
+        <div class="questao" aria-label="Exemplo de questão gerada pela AvaliaEduc IA">
+          <span class="questao__hab">EF35LP04</span><span class="questao__hab-nome">Inferir informações implícitas em textos</span>
+          <p class="questao__enun">O que Caio entendeu ao ver o regador seco ao lado do canteiro de folhas murchas?</p>
+          <ol>
+            <li class="certa"><b>A</b> Que ninguém tinha regado o canteiro. <small>gabarito</small></li>
+            <li><b>B</b> Que o regador estava quebrado.</li>
+            <li><b>C</b> Que as plantas tinham sido colhidas.</li>
+            <li><b>D</b> Que tinha chovido no fim de semana.</li>
+          </ol>
+          <p class="questao__por">O regador seco e as folhas murchas mostram que o canteiro ficou sem água.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="acesso" id="acesso">
+      <div class="largura">
+        <h2>Entre no sistema do seu município</h2>
+        <div class="guia">
+          <img src="/imagens/robo.webp" alt="" width="448" height="520" loading="lazy">
+          <p>Escolha o seu município. O usuário e a senha são fornecidos pela Secretaria de Educação.</p>
+        </div>
+        <div class="municipios">
+          <a class="municipio" href="/juazeirodopiaui/">
+            <span class="municipio__texto">
+              <span class="municipio__nome">Juazeiro do Piauí</span>
+              <span class="municipio__orgao">Secretaria Municipal de Educação</span>
+            </span>
+            <span class="municipio__ir">Entrar</span>
+          </a>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="largura">
-      <span>© 2027 AvaliaEduc · Desenvolvido por D.O.D — Diego Oliveira Developer</span>
-      <span>Imagens ilustrativas, com dados fictícios · <a href="/avaliaeductest/">Ambiente de testes</a></span>
+      <p>© 2027 AvaliaEduc. Desenvolvido por D.O.D — Diego Oliveira Developer.</p>
+      <p><a href="/avaliaeductest/">Ambiente de testes</a></p>
     </div>
   </footer>
 
   <script>
     (function () {
-      var vitrine = document.getElementById('vitrine');
-      var slides = [].slice.call(vitrine.querySelectorAll('.slide'));
-      var abas = [].slice.call(vitrine.querySelectorAll('.aba'));
-      var legTitulo = document.getElementById('legTitulo'), legDesc = document.getElementById('legDesc'), legNum = document.getElementById('legNum');
-      var TEMPO = 6000, atual = 0, timer = null, pausado = false;
       var semMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.getElementById('legTotal').textContent = slides.length;
+
+      // ---- Cartão-resposta da abertura: 8 questões; m = letra marcada pelo aluno, g = gabarito (A=0 … D=3)
+      var Q = [['EF35LP04', 1, 1], ['EF35LP03', 0, 0], ['EF35LP26', 3, 2], ['EF04LP15', 2, 2],
+               ['EF04MA03', 1, 1], ['EF04MA07', 0, 3], ['EF04MA10', 2, 2], ['EF04MA25', 3, 3]];
+      var CERTO = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#0F7A72" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+      var ERRADO = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#C2413A" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+      var caixa = document.getElementById('folhaLinhas'), h = '';
+      Q.forEach(function (q, i) {
+        h += '<div class="linha" style="--i:' + i + '"><span class="linha__q">' + (i < 9 ? '0' : '') + (i + 1) + '</span>';
+        for (var k = 0; k < 4; k++) {
+          var cls = 'bolha' + (k === q[1] ? ' marcada' : '') + (k === q[2] && q[1] !== q[2] ? ' gabarito' : '');
+          h += '<span class="' + cls + '"></span>';
+        }
+        h += '<span class="linha__hab">' + q[0] + '</span><span class="linha__res">' + (q[1] === q[2] ? CERTO : ERRADO) + '</span></div>';
+      });
+      caixa.insertAdjacentHTML('beforeend', h);
+      var folha = caixa.parentNode;
+      if (!semMovimento && 'IntersectionObserver' in window) {
+        folha.classList.add('espera');
+        var obs = new IntersectionObserver(function (v) {
+          if (v[0].isIntersecting) { folha.classList.remove('espera'); obs.disconnect(); }
+        }, { threshold: 0.35 });
+        obs.observe(folha);
+      }
+
+      // ---- Telas do sistema: troca sozinha a cada 7 s; para com o mouse em cima ou com o foco dentro
+      var vitrine = document.getElementById('vitrine');
+      var telas = [].slice.call(vitrine.querySelectorAll('.tela'));
+      var itens = [].slice.call(vitrine.querySelectorAll('.item'));
+      var descCel = document.getElementById('descCelular');
+      var TEMPO = 7000, atual = 0, timer = null, parado = false;
 
       function mostrar(i) {
-        atual = (i + slides.length) % slides.length;
-        slides.forEach(function (s, k) { s.classList.toggle('ativo', k === atual); });
-        abas.forEach(function (a, k) {
-          var ativa = k === atual;
-          a.classList.toggle('ativa', ativa);
-          a.setAttribute('aria-selected', ativa ? 'true' : 'false');
-          var b = a.querySelector('.aba__barra'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';   // reinicia a barrinha de tempo
+        atual = (i + telas.length) % telas.length;
+        telas.forEach(function (t, k) { t.classList.toggle('ativa', k === atual); });
+        itens.forEach(function (b, k) {
+          var ativo = k === atual;
+          b.classList.toggle('ativo', ativo);
+          b.setAttribute('aria-selected', ativo ? 'true' : 'false');
+          var barra = b.querySelector('.item__barra'); barra.style.animation = 'none'; void barra.offsetWidth; barra.style.animation = '';
         });
-        legTitulo.textContent = slides[atual].getAttribute('data-titulo');
-        legDesc.textContent = slides[atual].getAttribute('data-desc');
-        legNum.textContent = atual + 1;
-        var faixa = abas[atual].parentNode;   // no celular, a aba ativa fica visível na faixa que rola
-        if (faixa.scrollWidth > faixa.clientWidth) faixa.scrollTo({ left: abas[atual].offsetLeft - 18, behavior: semMovimento ? 'auto' : 'smooth' });
+        descCel.textContent = itens[atual].querySelector('.item__desc').textContent;
+        var lista = itens[atual].parentNode;   // no celular a lista rola para o lado: a tela escolhida fica à vista
+        if (lista.scrollWidth > lista.clientWidth) lista.scrollTo({ left: itens[atual].offsetLeft - 20, behavior: semMovimento ? 'auto' : 'smooth' });
         agendar();
       }
       function agendar() {
         clearTimeout(timer);
-        if (pausado || semMovimento || document.hidden) return;
-        timer = setTimeout(function () { mostrar(atual + 1); }, TEMPO);
+        var roda = !(parado || semMovimento || document.hidden);
+        vitrine.classList.toggle('rodando', roda);
+        if (roda) timer = setTimeout(function () { mostrar(atual + 1); }, TEMPO);
       }
-      function pausar(sim) {
-        pausado = sim;
-        vitrine.classList.toggle('pausado', sim);
-        if (sim) clearTimeout(timer); else agendar();
-      }
+      function parar(sim) { parado = sim; agendar(); }
 
-      abas.forEach(function (a) { a.addEventListener('click', function () { mostrar(Number(a.getAttribute('data-i'))); }); });
-      [].slice.call(vitrine.querySelectorAll('.seta')).forEach(function (s) {
-        s.addEventListener('click', function () { mostrar(atual + Number(s.getAttribute('data-passo'))); });
-      });
-      vitrine.addEventListener('mouseenter', function () { pausar(true); });
-      vitrine.addEventListener('mouseleave', function () { pausar(false); });
+      itens.forEach(function (b) { b.addEventListener('click', function () { mostrar(Number(b.getAttribute('data-i'))); }); });
+      vitrine.addEventListener('mouseenter', function () { parar(true); });
+      vitrine.addEventListener('mouseleave', function () { parar(false); });
+      vitrine.addEventListener('focusin', function () { parar(true); });
+      vitrine.addEventListener('focusout', function () { parar(false); });
       vitrine.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowRight') mostrar(atual + 1);
-        if (e.key === 'ArrowLeft') mostrar(atual - 1);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); mostrar(atual + 1); itens[atual].focus(); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); mostrar(atual - 1); itens[atual].focus(); }
       });
-      var x0 = null;   // arrastar com o dedo no celular
-      vitrine.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-      vitrine.addEventListener('touchend', function (e) {
+      var x0 = null;   // arrastar com o dedo sobre a imagem
+      var quadro = vitrine.querySelector('.telas__quadro');
+      quadro.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      quadro.addEventListener('touchend', function (e) {
         if (x0 === null) return;
         var dx = e.changedTouches[0].clientX - x0; x0 = null;
         if (Math.abs(dx) > 40) mostrar(atual + (dx < 0 ? 1 : -1));
       });
-      document.addEventListener('visibilitychange', agendar);   // aba do navegador escondida: para de trocar
-
-      window.addEventListener('load', function () {   // depois que a página abre, carrega as outras imagens
-        slides.forEach(function (s) { var img = s.querySelector('img'); if (img.loading === 'lazy') img.loading = 'eager'; });
+      document.addEventListener('visibilitychange', agendar);
+      window.addEventListener('load', function () {
+        telas.forEach(function (t) { var img = t.querySelector('img'); if (img.loading === 'lazy') img.loading = 'eager'; });
       });
 
       var topo = document.getElementById('topo');
       window.addEventListener('scroll', function () { topo.classList.toggle('rolou', window.scrollY > 8); }, { passive: true });
-      var surgem = [].slice.call(document.querySelectorAll('.surge'));
-      if ('IntersectionObserver' in window && !semMovimento) {
-        var obs = new IntersectionObserver(function (itens) {
-          itens.forEach(function (it) { if (it.isIntersecting) { it.target.classList.add('visivel'); obs.unobserve(it.target); } });
-        }, { threshold: 0.12 });
-        surgem.forEach(function (el) { obs.observe(el); });
-      } else {
-        surgem.forEach(function (el) { el.classList.add('visivel'); });
-      }
 
       mostrar(0);
     })();
