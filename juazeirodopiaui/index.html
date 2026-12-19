@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#183357">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="preload" as="image" href="/logo.png">
   <!--
     AvaliaEduc no domínio (Atualização 284).
     Esta página só carrega o sistema (o Web App do Apps Script) ocupando a tela toda, para o endereço do navegador
@@ -19,10 +20,35 @@
     html, body { margin: 0; height: 100%; background: #F5F6F8; }
     #sistema { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
     #semLink { display: none; font-family: Arial, Helvetica, sans-serif; color: #183357; text-align: center; padding: 48px 24px; }
+
+    /* Atualização 432: tela de abertura. Fica por cima enquanto o sistema carrega atrás; some quando ele avisa que está pronto. */
+    .ab{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#F5F6F8;transition:opacity .35s ease}
+    .ab--fim{opacity:0;pointer-events:none}
+    .ab-marca{position:relative;width:min(66vw,360px);aspect-ratio:640/239;animation:ab-centro 4s infinite}
+    .ab-giro{position:absolute;inset:0;transform-origin:19.06% 49.4%;animation:ab-giro 4s infinite}
+    .ab-p,.ab-p i{position:absolute;inset:0}
+    .ab-p i{background:url(/logo.png) 0 0/100% 100% no-repeat}
+    .ab-a i{clip-path:polygon(0.00% 0.00%,36.56% 0.00%,36.56% 29.29%,33.44% 35.56%,30.63% 40.59%,28.59% 44.77%,26.88% 48.12%,25.47% 51.05%,23.91% 54.81%,22.34% 59.83%,20.78% 64.44%,20.00% 67.78%,19.38% 75.31%,19.06% 93.72%,19.06% 100.00%,0.00% 100.00%)}
+    .ab-m{animation:ab-meio 4s infinite}
+    .ab-m i{clip-path:polygon(100.00% 29.29%,36.56% 29.29%,33.44% 35.56%,30.63% 40.59%,28.59% 44.77%,26.88% 48.12%,25.47% 51.05%,23.91% 54.81%,22.34% 59.83%,20.78% 64.44%,20.00% 67.78%,19.38% 75.31%,19.06% 93.72%,19.06% 100.00%,100.00% 100.00%)}
+    .ab-e{animation:ab-e 4s infinite}
+    /* 0-22% aberta · 22-38% fecha · 42-66% gira · 70-86% abre · 86-100% aberta */
+    @keyframes ab-centro{0%,22%{transform:none;animation-timing-function:cubic-bezier(.6,0,.2,1)}38%,70%{transform:translateX(30.94%);animation-timing-function:cubic-bezier(.6,0,.2,1)}86%,100%{transform:none}}
+    @keyframes ab-meio{0%,22%{clip-path:inset(0 49.06% 0 0);opacity:1;animation-timing-function:cubic-bezier(.6,0,.2,1)}38%,70%{clip-path:inset(0 76.88% 0 0);opacity:0;animation-timing-function:cubic-bezier(.6,0,.2,1)}86%,100%{clip-path:inset(0 49.06% 0 0);opacity:1}}
+    @keyframes ab-e{0%,22%{transform:none;clip-path:inset(0 0 0 51.1%);animation-timing-function:cubic-bezier(.6,0,.2,1)}38%,70%{transform:translateX(-27.81%);clip-path:inset(0 35% 0 51.1%);animation-timing-function:cubic-bezier(.6,0,.2,1)}86%,100%{transform:none;clip-path:inset(0 0 0 51.1%)}}
+    @keyframes ab-giro{0%,42%{transform:rotate(0);animation-timing-function:cubic-bezier(.5,0,.2,1)}66%,100%{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){.ab-marca,.ab-giro,.ab-m,.ab-e{animation:none}.ab-e{clip-path:inset(0 0 0 51.1%)}.ab-m{clip-path:inset(0 49.06% 0 0)}}
   </style>
+  <noscript><style>.ab { display: none; }</style></noscript>
 </head>
 <body>
   <iframe id="sistema" title="AvaliaEduc" allow="clipboard-write; fullscreen"></iframe>
+  <!-- Atualização 432: a logo grande fecha, vira a pequena, gira e abre de novo, até o sistema carregar. -->
+  <div class="ab" id="abertura" role="status" aria-label="Carregando o AvaliaEduc">
+    <div class="ab-marca" aria-hidden="true"><div class="ab-giro">
+      <div class="ab-p ab-m"><i></i></div><div class="ab-p ab-e"><i></i></div><div class="ab-p ab-a"><i></i></div>
+    </div></div>
+  </div>
   <p id="semLink">O link do sistema ainda não foi configurado nesta página.</p>
   <noscript>
     <p style="font-family: Arial, Helvetica, sans-serif; text-align: center; padding: 48px 24px;">O AvaliaEduc precisa do JavaScript ligado no navegador.</p>
@@ -33,8 +59,28 @@
 
     (function () {
       var quadro = document.getElementById('sistema');
+      // Atualização 432: o sistema manda 'comecou' assim que chega do Google e 'pronto' quando a primeira tela aparece.
+      // Garantia: sem o 'comecou' até 4 s depois de o quadro carregar (página de erro do Google ou sistema ainda sem esta
+      // atualização), ou depois de 30 s em qualquer caso, a abertura some sozinha. Ela nunca prende a pessoa na entrada.
+      var abertura = document.getElementById('abertura'), comecou = false;
+      function encerrarAbertura() {
+        if (!abertura) return;
+        var a = abertura; abertura = null;
+        a.className += ' ab--fim';
+        setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+      }
+      window.addEventListener('message', function (ev) {
+        var d = ev.data;
+        if (!abertura || !d || d.ns !== 'avaliaeduc-abertura' || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(String(ev.origin || ''))) return;
+        try { if (!ev.source || ev.source.top !== window) return; } catch (e) { return; }
+        if (d.tipo === 'comecou') comecou = true;
+        if (d.tipo === 'pronto') encerrarAbertura();
+      });
+      quadro.addEventListener('load', function () { setTimeout(function () { if (!comecou) encerrarAbertura(); }, 4000); });
+      setTimeout(encerrarAbertura, 30000);
       if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(SISTEMA_URL)) {
         quadro.style.display = 'none';
+        encerrarAbertura();
         document.getElementById('semLink').style.display = 'block';
         return;
       }
